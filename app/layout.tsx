@@ -48,7 +48,7 @@ export default async function RootLayout({
   const [siteSettings, kontaktinfo] = await Promise.all([getSiteSettings(), getKontaktinfo()]);
 
   return (
-    <html lang="no">
+    <html lang="nb">
       <body className={`${GeistSans.variable} ${instrumentSerif.variable} font-sans antialiased min-h-screen flex flex-col bg-paper text-ink`}>
         {isProduction && <ConsentDefaults />}
         <Header

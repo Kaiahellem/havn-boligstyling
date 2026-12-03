@@ -3,6 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import Image from "next/image";
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from "framer-motion";
+import { heroKeywordLine } from "@/lib/seo";
 
 interface ScrollHeroProps {
   image: string;
@@ -12,8 +13,21 @@ interface ScrollHeroProps {
 const START_TOP = 90;
 const CENTER_TOP = 45;
 
-function HeroImage({ image, heading }: ScrollHeroProps) {
-  return <Image src={image} alt={heading} fill className="object-cover object-[57.5%_50%] sm:object-center" priority sizes="100vw" />;
+// Small keyword line rendered inside the H1, above the big tagline, so the
+// page's main heading says what the business is and where ("Boligstyling i
+// Oslo og Akershus") without changing the tagline's own look.
+function HeroKeyword() {
+  return (
+    <span className="mb-4 block font-sans text-[11px] font-medium uppercase tracking-[0.2em] leading-normal sm:mb-6 sm:text-sm">
+      {heroKeywordLine}
+    </span>
+  );
+}
+
+function HeroImage({ image }: ScrollHeroProps) {
+  // Alt describes the photo rather than repeating the heading, which screen
+  // readers already read out from the H1 right next to it.
+  return <Image src={image} alt="Stylet interiør fra HAVN Boligstyling" fill className="object-cover object-[57.5%_50%] sm:object-center" priority sizes="100vw" />;
 }
 
 // The image box: on mobile it's 85% of the viewport tall instead of
@@ -39,6 +53,7 @@ function StaticHero({ image, heading }: ScrollHeroProps) {
         <ImageBox>
           <HeroImage image={image} heading={heading} />
           <h1 className="absolute inset-x-0 top-[45%] -translate-y-1/2 text-center text-[7vw] sm:text-[4.5vw] leading-[0.95] font-normal text-paper whitespace-pre-line select-none px-4 drop-shadow-[0_4px_32px_rgba(0,0,0,0.35)]">
+            <HeroKeyword />
             {heading}
           </h1>
         </ImageBox>
@@ -127,6 +142,7 @@ export default function ScrollHero({ image, heading }: ScrollHeroProps) {
             style={{ top: textTop }}
             className="absolute inset-x-0 z-10 -translate-y-1/2 text-center text-[7vw] sm:text-[4.5vw] leading-[0.95] font-normal text-paper whitespace-pre-line select-none px-4 drop-shadow-[0_4px_32px_rgba(0,0,0,0.35)]"
           >
+            <HeroKeyword />
             {heading}
           </motion.h1>
         </ImageBox>
