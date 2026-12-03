@@ -17,6 +17,18 @@ interface Tile {
   href: string;
   imageUrl: string;
   mediaType: InstagramPost["mediaType"];
+  alt: string;
+}
+
+const FALLBACK_ALT = "Boligstyling fra HAVN";
+
+/** Turns an Instagram caption into a short alt text: first line, no hashtags or mentions, max ~120 chars. */
+function altFromCaption(caption?: string) {
+  if (!caption) return FALLBACK_ALT;
+  const firstLine = caption.split("\n").find((line) => line.trim().length > 0) ?? "";
+  const cleaned = firstLine.replace(/[#@][\p{L}\p{N}_.]+/gu, "").replace(/\s+/g, " ").trim();
+  if (!cleaned) return FALLBACK_ALT;
+  return cleaned.length > 120 ? `${cleaned.slice(0, 117).trimEnd()}…` : cleaned;
 }
 
 function handleFromUrl(url?: string) {
@@ -43,7 +55,7 @@ function Tile({ tile, index }: { tile: Tile; index: number }) {
     >
       <Image
         src={tile.imageUrl}
-        alt="Instagram-innlegg"
+        alt={tile.alt}
         fill
         className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw"
@@ -62,8 +74,14 @@ export default function InstagramFeed({ posts, instagramUrl, fallbackProjects }:
 
   const tiles: Tile[] =
     posts.length > 0
-      ? posts.map((p) => ({ id: p.id, href: p.permalink, imageUrl: p.imageUrl, mediaType: p.mediaType }))
-      : fallbackProjects.slice(0, 9).map((p) => ({ id: p._id, href: "/prosjekter", imageUrl: p.image, mediaType: "IMAGE" }));
+      ? posts.map((p) => ({ id: p.id, href: p.permalink, imageUrl: p.imageUrl, mediaType: p.mediaType, alt: altFromCaption(p.caption) }))
+      : fallbackProjects.slice(0, 9).map((p) => ({
+          id: p._id,
+          href: "/prosjekter",
+          imageUrl: p.image,
+          mediaType: "IMAGE",
+          alt: p.title ? `${p.title} – ${FALLBACK_ALT}` : FALLBACK_ALT,
+        }));
 
   const displayTiles = tiles.slice(0, 9);
 

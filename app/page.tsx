@@ -8,6 +8,7 @@ import ScrollDepthTracker from "@/components/analytics/ScrollDepthTracker";
 import { getForside, getKontaktinfo, getProjects, getTjenester } from "@/sanity/lib/queries";
 import { getInstagramPosts } from "@/lib/instagram";
 import { placeholderPhotos } from "@/lib/placeholderPhotos";
+import { buildLocalBusinessJsonLd } from "@/lib/seo";
 
 export default async function HomePage() {
   const [forside, kontaktinfo, projects, tjenester, instagramPosts] = await Promise.all([
@@ -69,6 +70,16 @@ export default async function HomePage() {
 
   return (
     <div className="bg-paper pt-[70px]">
+      <script
+        type="application/ld+json"
+        // JSON.stringify output is safe here apart from "<", which is escaped
+        // so a value from Sanity can never close the script tag early.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            buildLocalBusinessJsonLd({ epost: kontaktinfo.epost, telefon: kontaktinfo.telefon, instagramUrl })
+          ).replace(/</g, "\\u003c"),
+        }}
+      />
       <ScrollDepthTracker />
 
       {/* ── HERO ── */}

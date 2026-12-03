@@ -51,7 +51,7 @@ export default function ServicesGrid({ services }: { services: Service[] }) {
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: i * 0.12 }}
           className={`relative w-full aspect-[4/3] sm:aspect-[3/4] ${ROW_START[i * 2 + 1]} sm:row-start-2 ${COL_START[i]}`}
         >
-          <Image src={image} alt={title} fill className="object-cover" sizes="(max-width: 640px) 100vw, 33vw" />
+          <Image src={image} alt={`${title.trim()} – boligstyling fra HAVN`} fill className="object-cover" sizes="(max-width: 640px) 100vw, 33vw" />
         </motion.div>
       ))}
     </div>
